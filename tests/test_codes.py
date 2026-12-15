@@ -25,3 +25,9 @@ def test_parse_dedupes_and_keeps_order():
     assert parsed.valid == ["h8f4pk911rh1", "183v31j8p7tn"]
     assert parsed.duplicates == ["h8f4pk911rh1"]
     assert [r.code for r in parsed.rejected] == ["ShortCode"]
+
+
+def test_duplicates_ignore_case():
+    parsed = parse_codes("h8f4pk911rh1 H8F4PK911RH1", "...")
+    assert parsed.valid == ["h8f4pk911rh1"]
+    assert parsed.duplicates == ["H8F4PK911RH1"]

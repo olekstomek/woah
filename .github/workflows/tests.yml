@@ -10,3 +10,6 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q -rs
+        env:
+          # Testy w prawdziwym Chrome mają się wykonać, a nie po cichu pominąć.
+          WOAH_REQUIRE_BROWSER: "1"

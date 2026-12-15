@@ -54,12 +54,16 @@ def parse_codes(text: str, separator: str = "") -> ParsedCodes:
 
     for code in split_codes(text, separator):
         reason = validate_code(code)
+        # Nie wiemy, czy serwis rozróżniał wielkość liter w kodach. Bezpieczniej założyć, że nie:
+        # wysłanie tego samego kodu drugi raz to tylko odrzucenie, które przybliża blokadę konta.
+        # Kod jest już zwalidowany jako ASCII, więc lower() wystarczy (nie trzeba casefold()).
+        key = code.lower()
         if reason is not None:
             rejected.append(RejectedCode(code, reason))
-        elif code in seen:
+        elif key in seen:
             duplicates.append(code)
         else:
-            seen.add(code)
+            seen.add(key)
             valid.append(code)
 
     return ParsedCodes(valid, rejected, duplicates)

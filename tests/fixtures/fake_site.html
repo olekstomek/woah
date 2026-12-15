@@ -3,13 +3,16 @@
      Prawdziwa strona już nie istnieje; to pozwala sprawdzić Page Object w prawdziwej przeglądarce. -->
 <html><head><meta charset="utf-8"><title>fake woah</title></head>
 <body>
+<!-- Pułapki na zbyt ogólne selektory: layoutowy .o-container poza popupem
+     i ukryte pola .form-control przed polem na kod (jak w formularzu logowania). -->
+<header class="o-container">fake woah: nagłówek strony</header>
 <div class="optanon-alert-box-wrapper"><div class="optanon-alert-box-bottom-top"><div>
   <a href="#" onclick="this.closest('.optanon-alert-box-wrapper').remove();return false">OK</a>
 </div></div></div>
 <a id="capture_signin_link" href="#" onclick="document.getElementById('login').hidden=false;return false">Zaloguj</a>
 <div id="login" hidden>
-  <input id="capture_signIn_traditionalSignIn_emailAddress">
-  <input id="capture_signIn_traditionalSignIn_password" type="password">
+  <input id="capture_signIn_traditionalSignIn_emailAddress" class="form-control">
+  <input id="capture_signIn_traditionalSignIn_password" class="form-control" type="password">
   <button id="capture_signIn_traditionalSignIn_signInButton" onclick="signIn()">Zaloguj</button>
 </div>
 <button class="js-dodaj-nowy-kod" hidden onclick="document.getElementById('form').hidden=false">Dodaj kod</button>

@@ -160,12 +160,38 @@ Teraz walidacja dzieje się przed pętlą, więc numeracja dotyczy tylko kodów 
 
 ---
 
+## F. Poprawki po code review refaktoru
+
+Te punkty nie były błędami starego skryptu, tylko słabościami pierwszej wersji refaktoru.
+
+1. **Zbyt ogólne selektory.** `o-container` (BEM) i `form-control` (Bootstrap) to klasy, które na prawdziwej
+   stronie mogły oznaczać też layout albo ukryte pola logowania. Popup jest teraz szukany jako
+   `#popupbox .o-container`, a pole kodu to pierwsze *widoczne* `.form-control`. Atrapa strony ma pułapki
+   na oba przypadki: ze starymi selektorami test przeglądarkowy nie przechodzi.
+2. **Częściowy wynik przy błędzie.** Wyjątek w środku pętli nie gubi już podsumowania: `add_codes` zwraca
+   `RunSummary` z polem `aborted`, a `main` loguje, ile kodów dodano, odrzucono i ile zostało nieprzetworzonych.
+   Analogia: commit częściowy w batchu zamiast rollbacku całego raportu.
+3. **Circuit breaker.** Po 3 odrzuceniach z rzędu skrypt się zatrzymuje (`--max-rejections-in-row`).
+   Nie znamy wszystkich komunikatów strony, więc np. wygasła sesja wyglądałaby jak "kod odrzucony",
+   a skrypt wysyłałby dalej i mógł zablokować konto. Osobny status "nieznany komunikat" by tu nie pomógł,
+   bo nie znamy też dokładnego tekstu odrzucenia.
+4. **Logowanie.** Konfigurowany jest logger `woah`, nie root, a handlery są zamykane na końcu `main()`.
+   Wcześniej każde wywołanie dokładało handlery (zdublowane linie, niezamknięty `woah.log`).
+5. **Brak pliku z kodami** daje czytelny komunikat i kod wyjścia `4` zamiast tracebacku.
+6. **`open()`** nie sprawdza już adresu po przekierowaniu, bo `driver.get()` i tak czeka na stronę.
+7. **Duplikaty bez rozróżniania wielkości liter**, na wypadek gdyby serwis traktował `ABC…` i `abc…` jako ten sam kod.
+8. **CI nie pomija po cichu testów w Chrome.** Z `WOAH_REQUIRE_BROWSER=1` brak przeglądarki to błąd, a nie skip.
+
+---
+
 ## Testy
 
-- `tests/test_codes.py`: dzielenie pliku, walidacja, duplikaty (bez przeglądarki).
-- `tests/test_runner.py`: pętla dodawania na atrapie `FakeSite`, w tym blokada konta i kolejność "zrzut, potem zamknięcie popupu".
-- `tests/test_cli.py`: `--dry-run`.
-- `tests/test_page_browser.py`: Page Object w prawdziwym Chrome (headless) na `fake_site.html`. Pomijany, jeśli nie ma Chrome'a.
+- `tests/test_codes.py`: dzielenie pliku, walidacja, duplikaty (także różniące się wielkością liter), bez przeglądarki.
+- `tests/test_runner.py`: pętla dodawania na atrapie `FakeSite`, w tym blokada konta, kolejność "zrzut, potem zamknięcie popupu",
+  limit odrzuceń z rzędu i częściowe podsumowanie po błędzie.
+- `tests/test_cli.py`: `--dry-run`, brak pliku z kodami, brak wycieku handlerów logowania.
+- `tests/test_page_browser.py`: Page Object w prawdziwym Chrome (headless) na `fake_site.html`. Lokalnie pomijany, jeśli nie ma Chrome'a;
+  w CI (`WOAH_REQUIRE_BROWSER=1`) wtedy nie przechodzi.
 - GitHub Actions uruchamia wszystko przy każdym pushu.
 
 Czego nie da się sprawdzić: czy selektory i teksty komunikatów zgadzały się z prawdziwą stroną. Są przeniesione 1:1 ze starego skryptu.

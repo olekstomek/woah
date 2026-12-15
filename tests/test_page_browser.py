@@ -1,7 +1,10 @@
 """Test Page Objectu w prawdziwym Chrome na lokalnej atrapie strony.
 
-Pomijany, gdy nie ma Chrome/chromedriver (np. w CI bez przeglądarki).
+Lokalnie pomijany, gdy nie ma Chrome/chromedriver. W CI ustawiamy WOAH_REQUIRE_BROWSER=1
+i wtedy brak przeglądarki to błąd, a nie cichy skip: zielony build bez tych testów
+dawałby fałszywe poczucie, że Page Object działa.
 """
+import os
 from pathlib import Path
 
 import pytest
@@ -21,6 +24,8 @@ def driver():
     try:
         d = webdriver.Chrome(options=options)
     except Exception as e:  # brak przeglądarki lub sterownika
+        if os.environ.get("WOAH_REQUIRE_BROWSER") == "1":
+            pytest.fail(f"Chrome niedostępny, a WOAH_REQUIRE_BROWSER=1: {e}")
         pytest.skip(f"Chrome niedostępny: {e}")
     yield d
     d.quit()

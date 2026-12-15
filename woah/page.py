@@ -12,7 +12,7 @@ import enum
 from dataclasses import dataclass
 from pathlib import Path
 
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.remote.webdriver import WebDriver
@@ -25,8 +25,12 @@ EMAIL_INPUT = (By.ID, "capture_signIn_traditionalSignIn_emailAddress")
 PASSWORD_INPUT = (By.ID, "capture_signIn_traditionalSignIn_password")
 SIGN_IN_BUTTON = (By.ID, "capture_signIn_traditionalSignIn_signInButton")
 ADD_CODE_BUTTON = (By.CLASS_NAME, "js-dodaj-nowy-kod")
+# "form-control" to generyczna klasa z Bootstrapa, na stronie może być kilka takich pól
+# (np. ukryty formularz logowania). Dlatego bierzemy pierwsze WIDOCZNE, a nie pierwsze w DOM.
 CODE_INPUT = (By.CLASS_NAME, "form-control")
-RESULT_POPUP = (By.CLASS_NAME, "o-container")
+# "o-container" to generyczna klasa layoutu (BEM), więc zawężamy do popupu z wynikiem,
+# tak samo jak POINTS i POPUP_CLOSE.
+RESULT_POPUP = (By.CSS_SELECTOR, "#popupbox .o-container")
 POINTS = (By.CSS_SELECTOR, "#popupbox > div > div > p:nth-child(3) > strong")
 POPUP_CLOSE = (By.CSS_SELECTOR, "#popupbox > div > div > a")
 
@@ -58,8 +62,9 @@ class PromoPage:
         self._wait = WebDriverWait(driver, timeout)
 
     def open(self) -> None:
+        # driver.get() sam czeka na załadowanie strony. Nie sprawdzamy adresu po przekierowaniu,
+        # bo serwis mógł przekierować np. na inną ścieżkę, a to nie jest błąd.
         self._driver.get(self._base_url)
-        self._wait.until(EC.url_contains(self._base_url))
 
     def accept_cookies(self) -> None:
         try:
@@ -83,7 +88,7 @@ class PromoPage:
         self._click(ADD_CODE_BUTTON)
 
     def submit_code(self, code: str) -> SubmitResult:
-        field = self._visible(CODE_INPUT)
+        field = self._first_visible(CODE_INPUT)
         field.clear()
         field.send_keys(code, Keys.ENTER)
 
@@ -106,6 +111,15 @@ class PromoPage:
 
     def _visible(self, locator):
         return self._wait.until(EC.visibility_of_element_located(locator))
+
+    def _first_visible(self, locator):
+        def find(driver):
+            try:
+                return next((e for e in driver.find_elements(*locator) if e.is_displayed()), False)
+            except StaleElementReferenceException:
+                return False  # DOM zmienił się w trakcie, spróbujemy przy kolejnym odpytaniu
+
+        return self._wait.until(find, message=f"Brak widocznego elementu {locator}")
 
     def _click(self, locator) -> None:
         self._wait.until(EC.element_to_be_clickable(locator)).click()
