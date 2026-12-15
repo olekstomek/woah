@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Atrapa promocje.woah.com z tymi samymi selektorami, co w woah/page.py.
+     Prawdziwa strona już nie istnieje; to pozwala sprawdzić Page Object w prawdziwej przeglądarce. -->
+<html><head><meta charset="utf-8"><title>fake woah</title></head>
+<body>
+<!-- Pułapki na zbyt ogólne selektory: layoutowy .o-container poza popupem
+     i ukryte pola .form-control przed polem na kod (jak w formularzu logowania). -->
+<header class="o-container">fake woah: nagłówek strony</header>
+<div class="optanon-alert-box-wrapper"><div class="optanon-alert-box-bottom-top"><div>
+  <a href="#" onclick="this.closest('.optanon-alert-box-wrapper').remove();return false">OK</a>
+</div></div></div>
+<a id="capture_signin_link" href="#" onclick="document.getElementById('login').hidden=false;return false">Zaloguj</a>
+<div id="login" hidden>
+  <input id="capture_signIn_traditionalSignIn_emailAddress" class="form-control">
+  <input id="capture_signIn_traditionalSignIn_password" class="form-control" type="password">
+  <button id="capture_signIn_traditionalSignIn_signInButton" onclick="signIn()">Zaloguj</button>
+</div>
+<button class="js-dodaj-nowy-kod" hidden onclick="document.getElementById('form').hidden=false">Dodaj kod</button>
+<div id="form" hidden><input class="form-control" onkeydown="if(event.key==='Enter')submitCode(this.value)"></div>
+<div id="popupbox" hidden><div class="o-container"><div>
+  <p id="msg"></p><p></p><p>Masz <strong id="pts"></strong> pkt</p>
+  <a href="#" onclick="document.getElementById('popupbox').hidden=true;return false">Zamknij</a>
+</div></div></div>
+<script>
+let points = 14;
+function signIn() {
+  const ok = document.getElementById('capture_signIn_traditionalSignIn_password').value === 'good';
+  if (ok) { document.getElementById('login').hidden = true; document.querySelector('.js-dodaj-nowy-kod').hidden = false; }
+}
+function submitCode(code) {
+  const msg = code.startsWith('BLOCK') ? 'KONTO CZASOWO ZABLOKOWANE.'
+            : code.startsWith('good') ? 'Kod dodano prawidłowo.' : 'Nieprawidłowy kod.';
+  if (msg.startsWith('Kod dodano')) points++;
+  setTimeout(() => {
+    document.getElementById('msg').textContent = msg;
+    document.getElementById('pts').textContent = points;
+    document.getElementById('popupbox').hidden = false;
+  }, 200);
+}
+</script>
+</body></html>

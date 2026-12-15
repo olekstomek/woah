@@ -102,3 +102,9 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# woah: dane lokalne, nie do repo
+logs.txt
+woah.log
+screenshots/
+promotion_codes.txt
