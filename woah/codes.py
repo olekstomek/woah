@@ -40,9 +40,9 @@ def split_codes(text: str, separator: str = "") -> list[str]:
 def validate_code(code: str) -> str | None:
     """Return the reason for rejecting the code, or None if it is valid."""
     if len(code) != CODE_LENGTH:
-        return f"ma {len(code)} znaków, wymagane {CODE_LENGTH}"
+        return f"has {len(code)} characters, {CODE_LENGTH} required"
     if not _VALID_CODE.fullmatch(code):
-        return "zawiera znaki inne niż litery A-Z i cyfry"
+        return "contains characters other than letters A-Z and digits"
     return None
 
 

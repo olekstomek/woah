@@ -82,7 +82,7 @@ class PromoPage:
             # the "add new code" button appears.
             self._wait.until(EC.element_to_be_clickable(ADD_CODE_BUTTON))
         except TimeoutException as e:
-            raise LoginError("Logowanie nieudane: nie pojawił się przycisk dodawania kodu") from e
+            raise LoginError("Login failed: the add-code button did not appear") from e
 
     def open_add_code_form(self) -> None:
         self._click(ADD_CODE_BUTTON)
@@ -119,7 +119,7 @@ class PromoPage:
             except StaleElementReferenceException:
                 return False  # the DOM changed meanwhile, try again on the next poll
 
-        return self._wait.until(find, message=f"Brak widocznego elementu {locator}")
+        return self._wait.until(find, message=f"No visible element {locator}")
 
     def _click(self, locator) -> None:
         self._wait.until(EC.element_to_be_clickable(locator)).click()

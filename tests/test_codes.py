@@ -14,7 +14,7 @@ def test_old_script_glued_lines_without_separator():
 def test_validate():
     assert validate_code("h8f4pk911rh1") is None
     assert "13" in validate_code("9rx817173m11e")
-    assert "znaki" in validate_code("abdfew@#$%ba")
+    assert "characters other than" in validate_code("abdfew@#$%ba")
     # isalnum() in the old script accepted non-ASCII letters
     assert "ążźćęółśńxyz".isalnum()
     assert validate_code("ążźćęółśńxyz") is not None

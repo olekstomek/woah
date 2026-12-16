@@ -41,9 +41,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="only load and validate the codes, without starting a browser")
     args = p.parse_args(argv)
     if args.min_pause > args.max_pause:
-        p.error("--min-pause nie może być większe niż --max-pause")
+        p.error("--min-pause cannot be greater than --max-pause")
     if args.max_rejections_in_row < 0:
-        p.error("--max-rejections-in-row nie może być ujemne")
+        p.error("--max-rejections-in-row cannot be negative")
     return args
 
 
@@ -72,7 +72,7 @@ def teardown_logging() -> None:
 
 def credentials() -> tuple[str, str]:
     email = os.environ.get("WOAH_EMAIL") or input("E-mail: ")
-    password = os.environ.get("WOAH_PASSWORD") or getpass.getpass("Hasło: ")
+    password = os.environ.get("WOAH_PASSWORD") or getpass.getpass("Password: ")
     return email, password
 
 
@@ -89,13 +89,13 @@ def run(args: argparse.Namespace) -> int:
     try:
         parsed = load_codes(args.codes, args.separator)
     except (OSError, UnicodeDecodeError) as e:
-        log.error("Nie mogę wczytać pliku z kodami %s: %s", args.codes, e)
+        log.error("Cannot read the codes file %s: %s", args.codes, e)
         return EXIT_CODES_FILE
     for r in parsed.rejected:
-        log.warning("Pomijam kod %r: %s", r.code, r.reason)
+        log.warning("Skipping code %r: %s", r.code, r.reason)
     for d in parsed.duplicates:
-        log.warning("Pomijam duplikat %s", d)
-    log.info("Do dodania: %d kodów (odrzucone: %d, duplikaty: %d)",
+        log.warning("Skipping duplicate %s", d)
+    log.info("To add: %d codes (invalid: %d, duplicates: %d)",
              len(parsed.valid), len(parsed.rejected), len(parsed.duplicates))
 
     if args.dry_run or not parsed.valid:
@@ -127,19 +127,19 @@ def run(args: argparse.Namespace) -> int:
         log.error("%s", e)
         return EXIT_LOGIN_FAILED
     except Exception:
-        log.exception("Nieoczekiwany błąd przed dodawaniem kodów, przerywam")
+        log.exception("Unexpected error before adding codes, stopping")
         return EXIT_ERROR
     finally:
         driver.quit()
 
     processed = len(summary.added) + len(summary.rejected) + (1 if summary.blocked_on else 0)
     not_processed = len(parsed.valid) - processed
-    log.info("Koniec. Dodane: %d, odrzucone: %d, nieprzetworzone: %d, punkty: %s",
+    log.info("Done. Added: %d, rejected: %d, not processed: %d, points: %s",
              len(summary.added), len(summary.rejected), not_processed, summary.points or "?")
     if summary.blocked_on:
         return EXIT_ACCOUNT_BLOCKED
     if summary.aborted:
-        log.error("Przebieg przerwany (%s)", summary.aborted)
+        log.error("Run aborted (%s)", summary.aborted)
         return EXIT_ERROR
     return EXIT_OK
 

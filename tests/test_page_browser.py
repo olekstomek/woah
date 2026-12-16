@@ -25,8 +25,8 @@ def driver():
         d = webdriver.Chrome(options=options)
     except Exception as e:  # no browser or driver
         if os.environ.get("WOAH_REQUIRE_BROWSER") == "1":
-            pytest.fail(f"Chrome niedostępny, a WOAH_REQUIRE_BROWSER=1: {e}")
-        pytest.skip(f"Chrome niedostępny: {e}")
+            pytest.fail(f"Chrome unavailable but WOAH_REQUIRE_BROWSER=1: {e}")
+        pytest.skip(f"Chrome unavailable: {e}")
     yield d
     d.quit()
 

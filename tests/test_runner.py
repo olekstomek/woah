@@ -35,7 +35,7 @@ def run(site, codes):
 def test_happy_path_and_rejection():
     site = FakeSite({
         "a": SubmitResult(CodeStatus.ADDED, "ok", "15"),
-        "b": SubmitResult(CodeStatus.REJECTED, "zły kod"),
+        "b": SubmitResult(CodeStatus.REJECTED, "bad code"),
         "c": SubmitResult(CodeStatus.ADDED, "ok", "16"),
     })
     summary, sleeps = run(site, ["a", "b", "c"])
@@ -95,7 +95,7 @@ def test_browser_error_keeps_partial_summary():
     class BrokenSite(FakeSite):
         def submit_code(self, code):
             if code == "b":
-                raise TimeoutError("popup się nie pojawił")
+                raise TimeoutError("popup did not appear")
             return super().submit_code(code)
 
     site = BrokenSite({"a": SubmitResult(CodeStatus.ADDED, "ok", "15")})
