@@ -1,8 +1,10 @@
 # Przegląd starego `script.py` (2018) i co zostało poprawione
 
+_English version: [REVIEW.en.md](REVIEW.en.md)_
+
 Strona promocje.woah.com już nie istnieje, więc nowego kodu nie da się sprawdzić na prawdziwej stronie.
 Zamiast tego w `tests/fixtures/fake_site.html` jest atrapa strony z tymi samymi selektorami, a testy
-uruchamiają na niej prawdziwego Chrome'a w trybie headless. To właśnie ta atrapa wyłapała błąd nr 4.
+uruchamiają na niej prawdziwego Chrome'a w trybie headless. To właśnie ta atrapa wyłapała błąd A.4.
 
 Analogia na cały refaktor: stary skrypt to jeden wielki `@Controller`, który sam otwiera połączenie
 z bazą, parsuje request, liczy logikę i pisze do logu przez `System.out.println`. Nowy kod to
@@ -40,7 +42,7 @@ a logowanie idzie przez moduł `logging`, który nie wymaga ręcznego otwierania
 ### 3. Nieobsługiwany system kończył się `NameError`
 Dla systemu innego niż Windows/Linux/macOS skrypt wypisywał "System not supportet" i jechał dalej,
 a linię niżej `driver.maximize_window()` wywalał się, bo `driver` nie istniał.
-Teraz problem znika w całości, bo nie wybieramy sterownika ręcznie (patrz B.5).
+Teraz problem znika w całości, bo nie wybieramy sterownika ręcznie (patrz C.3).
 
 ### 4. Popup po odrzuconym kodzie nie był zamykany, więc następny kod czytał stary komunikat
 Popup był zamykany tylko po sukcesie. Po błędnym kodzie zostawał na ekranie, więc przy kolejnym kodzie
@@ -65,8 +67,9 @@ Teraz `split_codes()` traktuje separator i dowolne białe znaki jako granice, wi
 
 ### 6. Sprawdzenie adresu strony tylko wypisywało komunikat
 `if 'https://promocje.woah.com/' in url: ... else: print('The website address is not valid.')`
-i skrypt jechał dalej, logując się na stronę, która mogła być czymkolwiek innym. Teraz `open()` czeka na właściwy URL
-i przerywa wyjątkiem, jeśli go nie ma.
+i skrypt jechał dalej, logując się na stronę, która mogła być czymkolwiek innym. Taki sprawdzian, który niczego nie zatrzymuje,
+jest martwym kodem. Ostatecznie (po review, patrz F.6) `open()` w ogóle nie sprawdza adresu, bo przekierowanie nie jest błędem,
+a to, czy jesteśmy na właściwej stronie, i tak weryfikuje logowanie (A.7): bez przycisku dodawania kodu skrypt kończy się `LoginError`.
 
 ### 7. Nie było sprawdzenia, czy logowanie się udało
 Po kliknięciu "zaloguj" skrypt od razu szukał przycisku dodawania kodu. Złe hasło kończyło się ogólnym wyjątkiem
@@ -151,7 +154,7 @@ Teraz walidacja dzieje się przed pętlą, więc numeracja dotyczy tylko kodów 
    (konsola i plik) robi to raz. To jak SLF4J z dwoma appenderami w Logbacku.
 3. **Ogólne `except Exception` z mylącym komunikatem.** "Incorrect login or blocked account or ..." sugerowało przyczynę, która często nie była prawdziwa.
    Teraz osobno `LoginError`, osobno blokada konta, a nieoczekiwane błędy są logowane z pełnym stack trace (`log.exception`).
-4. **Kody wyjścia.** Stary skrypt zawsze kończył się kodem 0. Teraz `0/1/2/3` mówi, co się stało, co przydaje się np. w cronie.
+4. **Kody wyjścia.** Stary skrypt zawsze kończył się kodem 0. Teraz `0/1/2/3/4` mówi, co się stało, co przydaje się np. w cronie.
 5. **camelCase zamiast snake_case.** `emailLogin`, `numberOfCodes` to nawyk z Javy/Kotlina. W Pythonie konwencja (PEP 8) to `email_login`.
 6. **Literówki w komunikatach:** `supportet`, `ommited`, `numer`, `adressPage`, `poup`.
 7. **Brak `requirements.txt`**, więc nie było wiadomo, z którą wersją Selenium skrypt działał. Teraz `selenium>=4.11,<5`.
@@ -194,4 +197,4 @@ Te punkty nie były błędami starego skryptu, tylko słabościami pierwszej wer
   w CI (`WOAH_REQUIRE_BROWSER=1`) wtedy nie przechodzi.
 - GitHub Actions uruchamia wszystko przy każdym pushu.
 
-Czego nie da się sprawdzić: czy selektory i teksty komunikatów zgadzały się z prawdziwą stroną. Są przeniesione 1:1 ze starego skryptu.
+Czego nie da się sprawdzić: czy selektory i teksty komunikatów zgadzały się z prawdziwą stroną. Są przeniesione ze starego skryptu, z zawężeniami opisanymi w F.1.

@@ -2,7 +2,7 @@
 Automatic addition of promotional codes from a file to the website promocje.woah.com.
 
 > The script was written for fun, and the website no longer exists, so the repo is kept for reference.
-> See [docs/REVIEW.pl.md](docs/REVIEW.pl.md) for a list of mistakes in the original `script.py` and how they were fixed (in Polish).
+> See [docs/REVIEW.en.md](docs/REVIEW.en.md) for a list of mistakes in the original `script.py` and how they were fixed ([Polish version](docs/REVIEW.pl.md)).
 
 ## Requirements
 - Python 3.10+

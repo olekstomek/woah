@@ -1,8 +1,8 @@
-"""Test Page Objectu w prawdziwym Chrome na lokalnej atrapie strony.
+"""Tests the Page Object in a real Chrome against a local fake of the site.
 
-Lokalnie pomijany, gdy nie ma Chrome/chromedriver. W CI ustawiamy WOAH_REQUIRE_BROWSER=1
-i wtedy brak przeglądarki to błąd, a nie cichy skip: zielony build bez tych testów
-dawałby fałszywe poczucie, że Page Object działa.
+Skipped locally when Chrome/chromedriver is missing. CI sets WOAH_REQUIRE_BROWSER=1,
+and then a missing browser is a failure, not a silent skip: a green build without these
+tests would give a false sense that the Page Object works.
 """
 import os
 from pathlib import Path
@@ -23,10 +23,10 @@ def driver():
     options.add_argument("--no-sandbox")
     try:
         d = webdriver.Chrome(options=options)
-    except Exception as e:  # brak przeglądarki lub sterownika
+    except Exception as e:  # no browser or driver
         if os.environ.get("WOAH_REQUIRE_BROWSER") == "1":
-            pytest.fail(f"Chrome niedostępny, a WOAH_REQUIRE_BROWSER=1: {e}")
-        pytest.skip(f"Chrome niedostępny: {e}")
+            pytest.fail(f"Chrome unavailable but WOAH_REQUIRE_BROWSER=1: {e}")
+        pytest.skip(f"Chrome unavailable: {e}")
     yield d
     d.quit()
 
@@ -46,8 +46,8 @@ def test_full_flow(driver, tmp_path):
     assert rejected.status is CodeStatus.REJECTED
     page.dismiss_result()
 
-    # Regresja: po odrzuconym kodzie popup musi zniknąć, inaczej
-    # kolejny kod "dostaje" stary komunikat (błąd w starym script.py).
+    # Regression: after a rejected code the popup must disappear, otherwise
+    # the next code "gets" the old message (a bug in the old script.py).
     added_again = page.submit_code("good00000002")
     assert added_again.status is CodeStatus.ADDED and added_again.points == "16"
     page.dismiss_result()

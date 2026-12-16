@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Atrapa promocje.woah.com z tymi samymi selektorami, co w woah/page.py.
-     Prawdziwa strona już nie istnieje; to pozwala sprawdzić Page Object w prawdziwej przeglądarce. -->
+<!-- Fake of promocje.woah.com with the same selectors as woah/page.py.
+     The real site no longer exists; this lets us check the Page Object in a real browser. -->
 <html><head><meta charset="utf-8"><title>fake woah</title></head>
 <body>
-<!-- Pułapki na zbyt ogólne selektory: layoutowy .o-container poza popupem
-     i ukryte pola .form-control przed polem na kod (jak w formularzu logowania). -->
+<!-- Traps for selectors that are too generic: a layout .o-container outside the popup
+     and hidden .form-control fields before the code field (as in the login form). -->
 <header class="o-container">fake woah: nagłówek strony</header>
 <div class="optanon-alert-box-wrapper"><div class="optanon-alert-box-bottom-top"><div>
   <a href="#" onclick="this.closest('.optanon-alert-box-wrapper').remove();return false">OK</a>

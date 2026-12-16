@@ -1,10 +1,10 @@
-"""Page Object strony promocje.woah.com.
+"""Page Object for promocje.woah.com.
 
-Wszystkie selektory i interakcje z przeglądarką są tutaj, w jednym miejscu.
-Gdy strona zmieni HTML, poprawiasz tylko ten plik.
+All selectors and browser interactions live here, in one place.
+When the site's HTML changes, this is the only file to fix.
 
-Uwaga: strona już nie istnieje, więc selektory są przeniesione 1:1
-ze starego skryptu i nie zostały sprawdzone na żywo.
+Note: the site no longer exists, so the selectors were carried over 1:1
+from the old script and have not been checked against the live site.
 """
 from __future__ import annotations
 
@@ -25,11 +25,11 @@ EMAIL_INPUT = (By.ID, "capture_signIn_traditionalSignIn_emailAddress")
 PASSWORD_INPUT = (By.ID, "capture_signIn_traditionalSignIn_password")
 SIGN_IN_BUTTON = (By.ID, "capture_signIn_traditionalSignIn_signInButton")
 ADD_CODE_BUTTON = (By.CLASS_NAME, "js-dodaj-nowy-kod")
-# "form-control" to generyczna klasa z Bootstrapa, na stronie może być kilka takich pól
-# (np. ukryty formularz logowania). Dlatego bierzemy pierwsze WIDOCZNE, a nie pierwsze w DOM.
+# "form-control" is a generic Bootstrap class and the page may have several such fields
+# (e.g. a hidden login form). So we take the first VISIBLE one, not the first one in the DOM.
 CODE_INPUT = (By.CLASS_NAME, "form-control")
-# "o-container" to generyczna klasa layoutu (BEM), więc zawężamy do popupu z wynikiem,
-# tak samo jak POINTS i POPUP_CLOSE.
+# "o-container" is a generic layout class (BEM), so we scope it to the result popup,
+# just like POINTS and POPUP_CLOSE.
 RESULT_POPUP = (By.CSS_SELECTOR, "#popupbox .o-container")
 POINTS = (By.CSS_SELECTOR, "#popupbox > div > div > p:nth-child(3) > strong")
 POPUP_CLOSE = (By.CSS_SELECTOR, "#popupbox > div > div > a")
@@ -62,15 +62,15 @@ class PromoPage:
         self._wait = WebDriverWait(driver, timeout)
 
     def open(self) -> None:
-        # driver.get() sam czeka na załadowanie strony. Nie sprawdzamy adresu po przekierowaniu,
-        # bo serwis mógł przekierować np. na inną ścieżkę, a to nie jest błąd.
+        # driver.get() already waits for the page to load. We don't check the URL after redirects,
+        # because the site might redirect e.g. to another path, and that is not an error.
         self._driver.get(self._base_url)
 
     def accept_cookies(self) -> None:
         try:
             self._click(COOKIES_ACCEPT)
         except TimeoutException:
-            pass  # baner się nie pojawił (np. zgoda już zapisana) - to nie błąd
+            pass  # no banner (e.g. consent already stored), which is not an error
 
     def login(self, email: str, password: str) -> None:
         self._click(SIGN_IN_LINK)
@@ -78,11 +78,11 @@ class PromoPage:
         self._visible(PASSWORD_INPUT).send_keys(password)
         self._click(SIGN_IN_BUTTON)
         try:
-            # Jedyny pewny znak udanego logowania w starym skrypcie:
-            # pojawia się przycisk "dodaj nowy kod".
+            # The only reliable sign of a successful login in the old script:
+            # the "add new code" button appears.
             self._wait.until(EC.element_to_be_clickable(ADD_CODE_BUTTON))
         except TimeoutException as e:
-            raise LoginError("Logowanie nieudane: nie pojawił się przycisk dodawania kodu") from e
+            raise LoginError("Login failed: the add-code button did not appear") from e
 
     def open_add_code_form(self) -> None:
         self._click(ADD_CODE_BUTTON)
@@ -100,8 +100,8 @@ class PromoPage:
         return SubmitResult(CodeStatus.REJECTED, message)
 
     def dismiss_result(self) -> None:
-        # Popup trzeba zamknąć ZAWSZE, nie tylko po sukcesie. Inaczej przy
-        # następnym kodzie odczytamy stary komunikat, który dalej wisi na ekranie.
+        # The popup must ALWAYS be closed, not only after a success. Otherwise the next
+        # code would read the old message that is still on screen.
         self._click(POPUP_CLOSE)
         self._wait.until(EC.invisibility_of_element_located(RESULT_POPUP))
 
@@ -117,9 +117,9 @@ class PromoPage:
             try:
                 return next((e for e in driver.find_elements(*locator) if e.is_displayed()), False)
             except StaleElementReferenceException:
-                return False  # DOM zmienił się w trakcie, spróbujemy przy kolejnym odpytaniu
+                return False  # the DOM changed meanwhile, try again on the next poll
 
-        return self._wait.until(find, message=f"Brak widocznego elementu {locator}")
+        return self._wait.until(find, message=f"No visible element {locator}")
 
     def _click(self, locator) -> None:
         self._wait.until(EC.element_to_be_clickable(locator)).click()
