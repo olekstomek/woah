@@ -7,7 +7,7 @@ def test_split_mixes_separator_and_newlines():
 
 
 def test_old_script_glued_lines_without_separator():
-    # Stary skrypt robił replace('\n', '') przed split -> dwa kody sklejały się w jeden 24-znakowy.
+    # The old script did replace('\n', '') before split, so two codes got glued into one 24-character code.
     assert split_codes("aaaaaaaaaaaa\nbbbbbbbbbbbb", "...") == ["aaaaaaaaaaaa", "bbbbbbbbbbbb"]
 
 
@@ -15,7 +15,7 @@ def test_validate():
     assert validate_code("h8f4pk911rh1") is None
     assert "13" in validate_code("9rx817173m11e")
     assert "znaki" in validate_code("abdfew@#$%ba")
-    # isalnum() w starym skrypcie przepuszczało litery spoza ASCII
+    # isalnum() in the old script accepted non-ASCII letters
     assert "ążźćęółśńxyz".isalnum()
     assert validate_code("ążźćęółśńxyz") is not None
 

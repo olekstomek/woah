@@ -1,1 +1,1 @@
-"""Automatyczne dodawanie kodów promocyjnych z pliku do serwisu promocje.woah.com."""
+"""Automatic addition of promotional codes from a file to promocje.woah.com."""

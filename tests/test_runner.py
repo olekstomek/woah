@@ -44,7 +44,7 @@ def test_happy_path_and_rejection():
     assert summary.points == "16"
     assert site.screenshots == ["b_screenshot.png"]
     assert len(sleeps) == 2 and all(5 <= s <= 8 for s in sleeps)
-    # zrzut przed zamknięciem popupu, popup zamykany po każdym kodzie
+    # screenshot before closing the popup, popup closed after every code
     assert site.events == [
         "submit:a", "dismiss",
         "submit:b", "shot:b_screenshot.png", "dismiss",

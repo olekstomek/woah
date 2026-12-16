@@ -1,6 +1,6 @@
-"""Wczytywanie i walidacja kodów promocyjnych.
+"""Loading and validating promotional codes.
 
-Czysta logika, bez Selenium: dzięki temu da się ją przetestować jednostkowo.
+Pure logic with no Selenium, so it can be unit tested.
 """
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CODE_LENGTH = 12
-# Tylko ASCII. str.isalnum() przepuszcza też np. "ą", "ß" czy "²".
+# ASCII only. str.isalnum() also accepts e.g. "ą", "ß" or "²".
 _VALID_CODE = re.compile(rf"[A-Za-z0-9]{{{CODE_LENGTH}}}")
 
 
@@ -27,10 +27,10 @@ class ParsedCodes:
 
 
 def split_codes(text: str, separator: str = "") -> list[str]:
-    """Dzieli tekst na kody: po separatorze ORAZ po dowolnych białych znakach.
+    """Split text into codes on the separator AND on any whitespace.
 
-    Dzięki temu działa zarówno plik "kod1...kod2", jak i kod w każdej linii,
-    a także ich mieszanka i pliki z końcami linii z Windowsa (\\r\\n).
+    This handles a "code1...code2" file, one code per line, a mix of both,
+    and files with Windows line endings (\\r\\n).
     """
     if separator:
         text = text.replace(separator, " ")
@@ -38,7 +38,7 @@ def split_codes(text: str, separator: str = "") -> list[str]:
 
 
 def validate_code(code: str) -> str | None:
-    """Zwraca powód odrzucenia albo None, gdy kod jest poprawny."""
+    """Return the reason for rejecting the code, or None if it is valid."""
     if len(code) != CODE_LENGTH:
         return f"ma {len(code)} znaków, wymagane {CODE_LENGTH}"
     if not _VALID_CODE.fullmatch(code):
@@ -54,9 +54,9 @@ def parse_codes(text: str, separator: str = "") -> ParsedCodes:
 
     for code in split_codes(text, separator):
         reason = validate_code(code)
-        # Nie wiemy, czy serwis rozróżniał wielkość liter w kodach. Bezpieczniej założyć, że nie:
-        # wysłanie tego samego kodu drugi raz to tylko odrzucenie, które przybliża blokadę konta.
-        # Kod jest już zwalidowany jako ASCII, więc lower() wystarczy (nie trzeba casefold()).
+        # We don't know whether the site treated codes as case-sensitive. It's safer to assume not:
+        # sending the same code twice only earns a rejection, which brings an account block closer.
+        # The code is already validated as ASCII, so lower() is enough (no need for casefold()).
         key = code.lower()
         if reason is not None:
             rejected.append(RejectedCode(code, reason))

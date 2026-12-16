@@ -23,5 +23,5 @@ def test_logging_handlers_do_not_leak_between_runs(tmp_path):
     for i in range(3):
         main(["--codes", str(codes), "--log-file", str(tmp_path / f"w{i}.log"), "--dry-run"])
     assert logging.getLogger("woah").handlers == []
-    # Każdy przebieg pisze tylko do swojego pliku, bez dublowania linii z poprzednich.
+    # Each run writes only to its own file, without duplicated lines from earlier runs.
     assert (tmp_path / "w2.log").read_text(encoding="utf-8").count("Do dodania") == 1

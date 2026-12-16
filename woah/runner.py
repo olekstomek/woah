@@ -1,7 +1,7 @@
-"""Główna pętla dodawania kodów, niezależna od Selenium.
+"""Main code-adding loop, independent of Selenium.
 
-Runner rozmawia ze stroną przez interfejs (Protocol), więc w testach
-podstawiamy atrapę zamiast prawdziwej przeglądarki.
+The runner talks to the site through an interface (Protocol), so tests
+can pass in a fake instead of a real browser.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class RunSummary:
     rejected: list[str] = field(default_factory=list)
     blocked_on: str | None = None
     points: str | None = None
-    # Przerwanie z innego powodu niż blokada konta: błąd przeglądarki albo za dużo odrzuceń z rzędu.
+    # Stopped for a reason other than an account block: a browser error or too many rejections in a row.
     aborted: str | None = None
 
 
@@ -44,19 +44,19 @@ def add_codes(
     rng: random.Random | None = None,
     max_rejections_in_row: int = 3,
 ) -> RunSummary:
-    """Dodaje kody po kolei i zawsze zwraca podsumowanie, także gdy przebieg się przerwał.
+    """Add the codes one by one and always return a summary, even if the run was cut short.
 
-    max_rejections_in_row działa jak circuit breaker: tyle odrzuceń z rzędu i stop
-    (0 wyłącza limit). Nie znamy wszystkich komunikatów strony, więc każdy nierozpoznany
-    komunikat (np. wygasła sesja, captcha) liczy się jako odrzucenie. Bez limitu skrypt
-    wysyłałby dalej kod za kodem i mógł doprowadzić do blokady konta.
+    max_rejections_in_row works as a circuit breaker: that many rejections in a row and we stop
+    (0 disables the limit). We don't know every message the site shows, so any unrecognised
+    message (e.g. an expired session, a captcha) counts as a rejection. Without the limit the
+    script would keep sending code after code and could get the account blocked.
     """
     rng = rng or random.Random()
     summary = RunSummary()
     try:
         _add_codes(site, codes, screenshots_dir, pause_range, sleep, rng, max_rejections_in_row, summary)
     except Exception as e:
-        # Częściowy wynik jest cenny (które kody już poszły), więc go nie gubimy.
+        # The partial result is valuable (which codes already went through), so keep it.
         log.exception("Błąd przeglądarki, przerywam")
         summary.aborted = f"błąd: {e.__class__.__name__}"
     return summary
@@ -93,7 +93,7 @@ def _add_codes(
             site.dismiss_result()
             continue
 
-        # Zrzut PRZED zamknięciem popupu, żeby było widać komunikat błędu.
+        # Screenshot BEFORE closing the popup, so the error message is visible.
         shot = screenshots_dir / f"{code}_screenshot.png"
         site.screenshot(shot)
 
